@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.env
+.env.local
+demo/*.mp4
+demo/*.m4a
+demo/*.aiff
+demo/*.png
+demo/*.txt
+/tmp/

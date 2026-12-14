@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solana Receipt — Consumer Wallet Checkup &amp; Shareable Receipt</title>
+  <meta name="description" content="Plain-English Solana wallet health checkup, CoinGecko/GeckoTerminal liquidity &amp; FX check, rent-reclaim audit, Solana Pay QR, and shareable PNG receipt." />
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="./" class="brand">
+        <div class="brand-mark">SR</div>
+        <div>
+          <div class="brand-title">Solana Receipt</div>
+          <div class="brand-sub">Consumer Wallet Checkup &amp; Pay Card</div>
+        </div>
+      </a>
+
+      <div class="controls">
+        <div class="segmented" id="networkToggle" aria-label="Solana network selector">
+          <button type="button" data-network="mainnet" class="active">Mainnet</button>
+          <button type="button" data-network="devnet">Devnet</button>
+        </div>
+
+        <div class="segmented" id="currencyToggle" aria-label="Display currency">
+          <button type="button" data-currency="USD" class="active">USD</button>
+          <button type="button" data-currency="EUR">EUR</button>
+          <button type="button" data-currency="CNY">CNY</button>
+          <button type="button" data-currency="JPY">JPY</button>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="connectWalletBtn">Connect Wallet</button>
+        <button type="button" class="btn btn-icon" id="openSettingsBtn" title="RPC &amp; CoinGecko Settings" aria-label="Settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Your Solana wallet, translated into a plain-English receipt.</h1>
+          <p>See what your tokens are really worth, spot thin-liquidity &amp; frozen clutter, estimate reclaimable rent, and export a verified receipt or Solana Pay QR—without exposing any API keys.</p>
+        </div>
+        <a class="cg-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+          <span class="cg-dot"></span>
+          <span>Live Prices &amp; Liquidity by CoinGecko &amp; GeckoTerminal</span>
+        </a>
+      </div>
+
+      <div class="lookup-card">
+        <form class="lookup-form" id="lookupForm">
+          <input
+            type="text"
+            id="walletInput"
+            class="lookup-input"
+            placeholder="Paste any Solana wallet address (or click a live demo below)"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary" id="inspectBtn">Inspect Wallet</button>
+          <button type="button" class="btn" id="copyShareBtn" title="Copy shareable link">Copy Link</button>
+        </form>
+
+        <div class="demo-row" id="demoChips">
+          <span>Try live Mainnet wallets:</span>
+          <!-- Populated dynamically by src/app.js -->
+        </div>
+
+        <div class="status-banner hidden" id="statusBanner"></div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <!-- Left: Thermal Receipt Card -->
+      <aside class="receipt-card" id="receiptCard">
+        <div class="receipt-head">
+          <div>
+            <div class="receipt-label">SOLANA WALLET RECEIPT</div>
+            <div class="receipt-addr" id="rcAddress">—</div>
+            <div class="brand-sub" id="rcMeta">Waiting for wallet checkup…</div>
+          </div>
+          <span class="badge neutral" id="rcSourceBadge">LIVE</span>
+        </div>
+
+        <hr class="receipt-rule" />
+
+        <div>
+          <div class="receipt-label" id="rcCurrencyLabel">ESTIMATED LIQUID BALANCE (USD)</div>
+          <div class="total-value" id="rcTotalValue">$0.00</div>
+          <div class="pnl-line" id="rcPnl">24h: $0.00 (0.00%)</div>
+        </div>
+
+        <hr class="receipt-rule" />
+
+        <div class="score-row">
+          <div>
+            <div class="receipt-label">WALLET HEALTH SCORE</div>
+            <div class="score-num" id="rcScore">—/100</div>
+          </div>
+          <div style="text-align:right">
+            <span class="badge neutral" id="rcGradeBadge">GRADE —</span>
+            <div class="brand-sub" id="rcVerdict" style="margin-top:6px">—</div>
+          </div>
+        </div>
+
+        <div class="pillars" id="rcPillars"></div>
+
+        <hr class="receipt-rule" />
+
+        <div class="receipt-label" style="margin-bottom:8px">3 PLAIN-ENGLISH TAKEAWAYS</div>
+        <div class="takeaways" id="rcTakeaways"></div>
+
+        <div class="verify-box" id="verifyBox">
+          <div>
+            <strong id="verifyTitle">Verify receipt ownership</strong>
+            <div class="brand-sub" id="verifySub">Connect Phantom / Solflare &amp; sign a free off-chain message to stamp this receipt.</div>
+          </div>
+          <button type="button" class="btn" id="signVerifyBtn" style="padding:7px 10px;font-size:12px">Sign Proof</button>
+        </div>
+
+        <div class="receipt-actions">
+          <button type="button" class="btn btn-primary" id="exportPngBtn">Export Receipt PNG</button>
+          <button type="button" class="btn btn-good" id="openPayBtn">Solana Pay QR</button>
+        </div>
+
+        <hr class="receipt-rule" />
+        <div class="brand-sub" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span>Data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer"><strong>CoinGecko API</strong></a> &amp; GeckoTerminal</span>
+          <span id="rcTimestamp">—</span>
+        </div>
+      </aside>
+
+      <!-- Right: KPIs, 7-Day Comparison Chart, Filterable Holdings -->
+      <div class="stack">
+        <div class="panel">
+          <div class="kpi-strip" id="kpiStrip">
+            <div class="kpi-box">
+              <div class="kpi-label">Core Liquid Share</div>
+              <div class="kpi-val" id="kpiCoreShare">—</div>
+              <div class="kpi-sub" id="kpiCoreSub">Deep pool depth</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Reclaimable Rent</div>
+              <div class="kpi-val" id="kpiRent">—</div>
+              <div class="kpi-sub" id="kpiRentSub">Non-frozen dust accounts</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">SOL Gas &amp; Spot</div>
+              <div class="kpi-val" id="kpiSolSpot">—</div>
+              <div class="kpi-sub" id="kpiSolBal">CoinGecko spot</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Recent Activity</div>
+              <div class="kpi-val" id="kpiActivity">—</div>
+              <div class="kpi-sub" id="kpiActivitySub">Latest signatures</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">7-Day Portfolio vs. 100% SOL Benchmark</h2>
+              <div class="panel-sub">Powered by CoinGecko 7-day SOL market curve normalized to your current holdings mix</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-swatch" style="background:#0d8a5a"></i>Your Mix (Est.)</span>
+              <span><i class="legend-swatch" style="background:#9ca3af;border-top:2px dashed #6b7280"></i>If Held 100% SOL</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chartWrap">
+            <svg class="chart-svg" id="chartSvg" viewBox="0 0 760 220" preserveAspectRatio="none"></svg>
+            <div class="chart-tooltip hidden" id="chartTooltip"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Holdings &amp; Liquidity Checkup</h2>
+              <div class="panel-sub" id="holdingsSubtitle">Every SPL &amp; Token-2022 balance checked against GeckoTerminal DEX depth</div>
+            </div>
+            <div class="filter-tabs" id="filterTabs">
+              <button type="button" class="filter-tab active" data-tier="all">All (0)</button>
+              <button type="button" class="filter-tab" data-tier="core">Core Liquid (0)</button>
+              <button type="button" class="filter-tab" data-tier="volatile">Volatile (0)</button>
+              <button type="button" class="filter-tab" data-tier="dust">Thin &amp; Dust (0)</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="holdings-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th class="num">Balance</th>
+                  <th class="num">Value</th>
+                  <th class="num">24h</th>
+                  <th class="num">DEX Pool Depth</th>
+                  <th>Health Tier</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px">Loading wallet data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div>
+      <strong>Solana Receipt</strong> · Built for CoinGecko × Superteam Long Tail Hackathon (Consumer Apps) · 100% client-side, zero API keys stored on server or repo.
+    </div>
+    <div>
+      Market data &amp; FX rates powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">CoinGecko</a> &amp; <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a> · Solana balances via Jupiter Ultra &amp; Solana RPC.
+    </div>
+  </footer>
+
+  <!-- Solana Pay Modal -->
+  <div class="modal-backdrop hidden" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="payModalTitle">Solana Pay Request QR</h3>
+        <button type="button" class="btn" id="closePayBtn" style="padding:5px 10px">✕</button>
+      </div>
+      <div class="field">
+        <label for="payAmountFiat">Amount to Request (<span id="payFiatCode">USD</span>) — live CoinGecko conversion</label>
+        <input type="number" id="payAmountFiat" min="0" step="any" value="10" />
+      </div>
+      <div class="field">
+        <label for="payAsset">Receive Asset</label>
+        <select id="payAsset">
+          <option value="SOL">SOL (Native Solana)</option>
+          <option value="USDC">USDC (SPL USD Coin)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="payMemo">Label / Note</label>
+        <input type="text" id="payMemo" value="Solana Receipt Payment" maxlength="48" />
+      </div>
+      <div class="qr-stage">
+        <div style="font-family:var(--mono);font-size:14px;font-weight:700" id="payConvertedLabel">—</div>
+        <canvas id="payQrCanvas"></canvas>
+        <div class="qr-uri" id="payUriText">—</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button type="button" class="btn" id="copyPayUriBtn">Copy Solana Pay URI</button>
+        <a class="btn btn-good" id="openWalletPayLink" href="#">Open Wallet App</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="settingsModalTitle">Optional RPC &amp; CoinGecko Settings</h3>
+        <button type="button" class="btn" id="closeSettingsBtn" style="padding:5px 10px">✕</button>
+      </div>
+      <p class="brand-sub" style="margin-top:0">
+        Everything stays strictly inside your browser's <code>localStorage</code> and is never committed or sent anywhere else.
+      </p>
+      <div class="field">
+        <label for="customRpcInput">Custom Solana Mainnet RPC URL (enables exact empty-account RPC scan)</label>
+        <input type="url" id="customRpcInput" placeholder="https://mainnet.helius-rpc.com/?api-key=..." />
+      </div>
+      <div class="field">
+        <label for="cgKeyInput">Optional CoinGecko Demo API Key (<code>x-cg-demo-api-key</code>)</label>
+        <input type="password" id="cgKeyInput" placeholder="CG-..." />
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;margin-top:16px">
+        <button type="button" class="btn" id="clearSettingsBtn">Reset Defaults</button>
+        <button type="button" class="btn btn-primary" id="saveSettingsBtn">Save &amp; Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
