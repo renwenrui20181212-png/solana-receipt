@@ -6,7 +6,7 @@ Built fresh from scratch for the **CoinGecko × Superteam Long Tail Hackathon** 
 
 - **Live Web App (GitHub Pages):** https://renwenrui20181212-png.github.io/solana-receipt/
 - **Public GitHub Repo:** https://github.com/renwenrui20181212-png/solana-receipt
-- **Demo Video (<= 3 min):** _[Upload `demo/solana-receipt-demo.mp4` to YouTube/Loom/X and paste link here]_
+- **Demo Video (<= 3 min):** https://youtu.be/8NWAAUAspGA
 
 ---
 
